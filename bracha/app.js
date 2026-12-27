@@ -2,6 +2,7 @@ import { encode, decode, readPass, signGreeting, cleanPass, dayText, LIMITS, DRA
 import { CONFIG } from "./config.js";
 import { fillCard } from "./card.js";
 import { applyPay } from "./pay.js";
+import { readDraftLink, planDraft, DRAFT_LINK, TEXT_KEY } from "./draft.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("form"), preview = $("preview"), status = $("status"), result = $("result");
@@ -38,6 +39,7 @@ function render() {
         ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, "") + "\n" : "") + text;
         ta.focus();
         onEdit();
+        keepUnsent();
       });
       return b;
     }));
@@ -105,7 +107,7 @@ async function fromMailLink() {
   const info = await activate(code);
   if (info.ok) {
     let draft = "";
-    try { draft = localStorage.getItem(DRAFT_KEY) || ""; } catch { /* storage blocked */ }
+    try { draft = localStorage.getItem(DRAFT_KEY) || localStorage.getItem(TEXT_KEY) || ""; } catch { /* storage blocked */ }
     $("nodraft").hidden = !!draft;
     $("activated").hidden = false;
     $("activated").scrollIntoView({ block: "nearest" });
@@ -116,11 +118,69 @@ async function fromMailLink() {
   }
 }
 
+// A text chosen on a "ready-made greetings" page (#draft=...). It leaves the address bar before anything else happens.
+let pending = null;
+function takeDraftLink() {
+  if (!location.hash.startsWith(DRAFT_LINK)) return null;
+  const d = readDraftLink(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);
+  return d;                                   // null for a damaged or oversized link: nothing happens
+}
+
+// The saved greeting is replaced only on submit; until then an accepted library text lives under its own key.
+let unsent = false;
+function keepUnsent() {
+  if (!unsent) return;
+  try { localStorage.setItem(TEXT_KEY, JSON.stringify(read())); } catch { /* storage blocked: lasts until the page is closed */ }
+}
+function dropUnsent() {
+  unsent = false;
+  try { localStorage.removeItem(TEXT_KEY); } catch { /* nothing kept */ }
+}
+function loadUnsent() {
+  try {
+    const d = JSON.parse(localStorage.getItem(TEXT_KEY) || "null");
+    const ok = d && ["birthday", "mazaltov", "thanks"].includes(d.t) && [d.to, d.from, d.msg].every((v) => typeof v === "string") && d.msg.trim();
+    return ok ? d : null;
+  } catch { return null; }
+}
+function fill(g) {
+  form.elements.t.value = g.t;
+  $("to").value = g.to;
+  $("from").value = g.from;
+  $("msg").value = g.msg;
+  render();
+}
+
+function useDraft(d, replacing) {
+  pending = null;
+  $("replace").hidden = true;
+  form.elements.t.value = d.t;
+  $("msg").value = d.msg;
+  if (replacing) $("to").value = "";          // the old name belonged to the old text
+  onEdit();
+  unsent = true;
+  keepUnsent();
+  say("draftnote", "הנוסח כבר כאן. נשאר לכתוב למי הברכה, ואפשר לשנות כל מילה.");
+}
+
+function offerDraft(d) {
+  if (!d) return;
+  const plan = planDraft($("msg").value, d);
+  if (plan === "apply") return useDraft(d, false);
+  if (plan === "same") return;
+  pending = d;
+  $("replace-text").textContent = d.msg;
+  $("replace").hidden = false;
+  $("replace").scrollIntoView({ block: "nearest" });
+}
+
 async function finish(g) {
   const frag = await encode(g);
   const back = frag && await decode(frag);                      // prove the link opens before showing it
   if (!back) return fail("לא הצלחנו ליצור קישור מהטקסט הזה. נסו לקצר או להסיר תווים מיוחדים.", "msg");
   try { localStorage.setItem(DRAFT_KEY, frag); } catch { return fail("הדפדפן חוסם שמירה במכשיר, ובלי זה אי אפשר להציג את הברכה. נסו בחלון רגיל, לא בגלישה פרטית."); }
+  dropUnsent();                                 // from here the saved greeting is this one
   current = frag;
   status.textContent = "";
   status.classList.remove("err");
@@ -129,7 +189,10 @@ async function finish(g) {
   return true;
 }
 
-form.addEventListener("input", onEdit);
+$("replace-yes").addEventListener("click", () => { if (pending) useDraft(pending, true); });
+$("replace-no").addEventListener("click", () => { pending = null; $("replace").hidden = true; });
+
+form.addEventListener("input", () => { say("draftnote", ""); onEdit(); keepUnsent(); });
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   result.hidden = true;
@@ -164,21 +227,24 @@ $("copy").addEventListener("click", async () => {
 
 applyPay(document, CONFIG.payUrl);
 
-addEventListener("hashchange", fromMailLink);
+addEventListener("hashchange", () => { offerDraft(takeDraftLink()); return fromMailLink(); });
 
 (async () => {                      // coming back after paying: the greeting is still there
+  const incoming = takeDraftLink();
   await fromMailLink();
   let saved = null;
   try { saved = await decode(localStorage.getItem(DRAFT_KEY) || ""); } catch { /* storage blocked */ }
-  if (saved && !$("to").value && !$("msg").value) {
-    form.elements.t.value = saved.t;
-    $("to").value = saved.to;
-    $("from").value = saved.from;
-    $("msg").value = saved.msg;
-    render();
+  const kept = loadUnsent();
+  if (kept && !$("to").value && !$("msg").value) {
+    unsent = true;
+    fill(kept);
+    await renderPass();
+  } else if (saved && !$("to").value && !$("msg").value) {
+    fill(saved);
     await finish(saved);
   } else {
     await renderPass();
   }
+  offerDraft(incoming);             // after the saved draft is back, so it is never overwritten unasked
 })();
 render();

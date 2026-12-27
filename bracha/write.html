@@ -20,6 +20,15 @@
   </header>
   <div class="grid">
     <section class="panel" aria-label="כתיבת הברכה">
+      <div class="replace" id="replace" role="group" aria-labelledby="replace-q" hidden>
+        <p id="replace-q"><strong>להחליף את הטיוטה שלי בנוסח הזה?</strong></p>
+        <p class="replace-text" id="replace-text" dir="auto"></p>
+        <div class="actions">
+          <button class="btn" type="button" id="replace-yes">כן, להחליף</button>
+          <button class="btn ghost" type="button" id="replace-no">לא, להשאיר את שלי</button>
+        </div>
+      </div>
+      <p class="activated" id="draftnote" role="status"></p>
       <form id="form" novalidate>
         <fieldset class="field">
           <legend>לאיזה אירוע?</legend>
@@ -38,6 +47,7 @@
           <textarea id="msg" name="msg" dir="auto" placeholder="כמה מילים מהלב"></textarea>
           <div class="hint"><span>אפשר לרדת שורה.</span><span id="count" aria-live="polite">0 מתוך 600</span></div>
           <div class="ideas" id="ideas" aria-label="רעיונות לפתיחה"></div>
+          <p class="small readymade"><a href="texts/">מחפשים נוסח? ברכות מוכנות ←</a></p>
         </div>
         <div class="field">
           <label for="from">ממי? (לא חובה)</label>
