@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>כותבים ברכה | ברכה בקישור</title>
+<meta name="description" content="כותבים ברכה אישית, רואים איך היא נראית, ושולחים קישור בוואטסאפ.">
+<link rel="icon" href="img/icon.svg">
+<link rel="preload" href="fonts/frankruhl.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="img/motifs.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="writer" data-theme="birthday">
+<main class="wrap">
+  <header class="top">
+    <a class="brand" href="index.html">ברכה בקישור</a>
+    <h1>כותבים ברכה</h1>
+  </header>
+  <div class="grid">
+    <section class="panel" aria-label="כתיבת הברכה">
+      <form id="form" novalidate>
+        <fieldset class="field">
+          <legend>לאיזה אירוע?</legend>
+          <div class="themes">
+            <label data-theme="birthday"><input type="radio" name="t" value="birthday" checked><i></i><span>יום הולדת</span></label>
+            <label data-theme="mazaltov"><input type="radio" name="t" value="mazaltov"><i></i><span>מזל טוב</span></label>
+            <label data-theme="thanks"><input type="radio" name="t" value="thanks"><i></i><span>תודה</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="to">למי הברכה?</label>
+          <input type="text" id="to" name="to" maxlength="40" autocomplete="off" dir="auto" placeholder="נועה">
+        </div>
+        <div class="field">
+          <label for="msg">הברכה</label>
+          <textarea id="msg" name="msg" dir="auto" placeholder="כמה מילים מהלב"></textarea>
+          <div class="hint"><span>אפשר לרדת שורה.</span><span id="count" aria-live="polite">0 מתוך 600</span></div>
+          <div class="ideas" id="ideas" aria-label="רעיונות לפתיחה"></div>
+        </div>
+        <div class="field">
+          <label for="from">ממי? (לא חובה)</label>
+          <input type="text" id="from" name="from" maxlength="40" autocomplete="off" dir="auto" placeholder="סבתא רחל">
+        </div>
+        <button class="btn wide" type="submit" id="make">להציג את הברכה ←</button>
+        <p class="status" id="status" role="status"></p>
+      </form>
+
+      <div class="result" id="result" hidden>
+        <h2 id="result-title">הברכה מוכנה</h2>
+        <a class="btn ghost wide" id="open" target="_blank" rel="noopener">לתצוגה מקדימה של המעטפה</a>
+
+        <div id="share" hidden>
+          <a class="btn wide wa" id="wa" target="_blank" rel="noopener noreferrer">שליחה בוואטסאפ ←</a>
+          <label for="link">או מעתיקים את הקישור</label>
+          <input type="text" id="link" readonly dir="ltr">
+          <button class="btn ghost wide" type="button" id="copy">העתקת הקישור</button>
+          <p class="status" id="copied" role="status"></p>
+        </div>
+      </div>
+
+      <div class="passbox" id="passok" hidden>
+        <p class="activated" id="activated" role="status" hidden><strong>הגישה הופעלה.</strong> <span id="nodraft">כבר כתבתם ברכה והיא לא מופיעה? היא נשמרה בדפדפן אחר, ושם צריך לפתוח את הקישור מהמייל.</span></p>
+        <p class="small" id="until"></p>
+        <button class="linklike" type="button" id="forget">להסיר את הקוד מהמכשיר הזה</button>
+      </div>
+
+      <details class="passbox" id="getpass">
+        <summary>קוד גישה לשליחה</summary>
+        <p>15 ₪ לשנה, ברכות ללא הגבלה. הקוד מגיע למייל, והברכה שכתבתם תחכה כאן.</p>
+        <a class="btn wide" data-buy="לרכישת גישה ←" aria-disabled="true">בקרוב</a>
+        <label for="code">יש לי קוד</label>
+        <p class="small">את הקישור שבמייל פותחים באותו דפדפן שבו כותבים. אם נפתח דפדפן אחר, למשל בתוך וואטסאפ, מעתיקים את הקוד ומדביקים כאן.</p>
+        <textarea id="code" class="code" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="מדביקים כאן את הקוד מהמייל"></textarea>
+        <button class="btn ghost wide" type="button" id="activate">הפעלת הקוד</button>
+        <p class="status" id="passnote" role="status"></p>
+      </details>
+      <p class="note">הברכה נמצאת בתוך הקישור עצמו. הטקסט לא נשלח אלינו ולא נשמר בשרת שלנו. שיניתם משהו? לוחצים שוב ושולחים את הקישור החדש.</p>
+    </section>
+
+    <aside class="side" aria-label="תצוגה מקדימה">
+      <p>כך זה ייראה אחרי פתיחת המעטפה</p>
+      <article class="card" id="preview">
+        <span class="kicker"></span>
+        <h2 dir="auto"></h2>
+        <span class="divider" aria-hidden="true"></span>
+        <p class="msg" dir="auto"></p>
+        <p class="from" dir="auto"></p>
+      </article>
+    </aside>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

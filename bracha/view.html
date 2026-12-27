@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>מחכה לך ברכה</title>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="מחכה לך ברכה">
+<meta property="og:description" content="נוגעים בחותם ופותחים את המעטפה.">
+<meta property="og:image" content="https://simplifai.co.il/bracha/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://simplifai.co.il/bracha/view.html">
+<link rel="icon" href="img/icon.svg">
+<link rel="preload" href="fonts/frankruhl.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="img/motifs.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="viewer" data-theme="plain">
+<p class="ribbon" id="ribbon" hidden>תצוגה מקדימה. הקישור עוד לא פעיל, ורק במכשיר הזה אפשר לפתוח אותו.</p>
+<main class="stage">
+  <div class="scene">
+    <p class="demo-tag" id="demo" hidden>ברכה לדוגמה</p>
+    <div id="closed" hidden>
+      <p class="seal-sub" id="seal-sub" dir="auto"></p>
+      <button class="envelope" id="seal" type="button" data-theme="birthday" aria-label="לפתוח את המעטפה">
+        <span class="env-back"></span>
+        <span class="env-letter"><span class="env-letter-motif"></span></span>
+        <span class="env-pocket"><span class="env-left"></span><span class="env-right"></span><span class="env-bottom"></span></span>
+        <span class="env-address"><small>לכבוד</small><strong id="seal-title" dir="auto"></strong></span>
+        <span class="env-flap"><span class="flap-out"></span><span class="flap-in"></span></span>
+        <span class="env-seal"><span></span></span>
+      </button>
+      <p class="tap">נוגעים בחותם ופותחים</p>
+    </div>
+
+    <article class="card reveal" id="card" hidden tabindex="-1">
+        <span class="kicker"></span>
+        <h2 dir="auto"></h2>
+        <span class="divider" aria-hidden="true"></span>
+        <p class="msg" dir="auto"></p>
+        <p class="from" dir="auto"></p>
+    </article>
+    <p class="after" id="after" hidden><a href="write.html">לכתוב ברכה משלכם ←</a></p>
+
+    <section class="notice" id="broken" hidden>
+      <h1>הקישור הזה לא נפתח</h1>
+      <p>כנראה שהוא נחתך בדרך או הועתק רק בחלקו. בקשו ממי ששלח לשלוח אותו שוב, בשלמותו.</p>
+      <p><a class="btn" href="write.html">לכתוב ברכה חדשה ←</a></p>
+    </section>
+    <section class="notice" id="locked" hidden>
+      <h1>הברכה הזאת לא פעילה</h1>
+      <p>מישהו כתב לך כמה מילים, אבל הקישור לא הופעל, הועתק רק בחלקו, או שתוקפו הסתיים.</p>
+      <p>בקשו ממי ששלח לשלוח אותו שוב.</p>
+      <p><a class="btn" href="write.html">לכתוב ברכה משלכם ←</a></p>
+    </section>
+    <noscript><section class="notice"><h1>כדי לפתוח את הברכה צריך להפעיל JavaScript בדפדפן</h1></section></noscript>
+  </div>
+</main>
+<script type="module" src="view.js"></script>
+</body>
+</html>
