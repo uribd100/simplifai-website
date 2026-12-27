@@ -36,7 +36,96 @@ a:focus-visible{outline:3px solid #0fa3a3;outline-offset:3px}
 .free a{display:block;width:auto;padding:10px 20px;border-radius:99px;font-weight:700;color:#4c1d95}
 footer{background:#2a1845;color:#fff;text-align:center;font-size:.92rem;padding:22px 18px}
 footer p{margin:2px 0}
+
+/* ---- theme layer (theme.py) ---- */
+@font-face{font-family:"Heebo";src:url(fonts/heebo.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Frank Ruhl Libre";src:url(fonts/frankruhl.woff2) format("woff2");font-weight:500 900;font-display:swap}
+@font-face{font-family:"Karantina";src:url(fonts/karantina.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#172443;--soft:#55607a;--paper:#fbf6e8;--dark:#0f2a5e;--dark2:#1d4f9c;--gold:#f5c043;--gold-d:#a97a10;--acc:#c4283f;--acc2:#1f8a70;--tint:#e7eefb;--purple:#1d4f9c;--coral:#c4283f;--teal:#1f8a70;--yellow:#f5c043;--cream:#fbf6e8}
+body{background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22%3E%3Cg fill=%22none%22 stroke=%22%23172443%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.075%22%3E%3Cg transform=%22translate%2834 34%29 rotate%28-14%29%22%3E%3Cpath d=%22M0-16 13.9 8h-27.8ZM0 16 13.9-8h-27.8Z%22/%3E%3C/g%3E%3Cg transform=%22translate%28124 28%29 rotate%2812%29%22%3E%3Ccircle cy=%224%22 r=%2212%22/%3E%3Cpath d=%22M-4-8-6-16-2-12 0-17 2-12 6-16 4-8%22/%3E%3C/g%3E%3Cg transform=%22translate%2880 92%29 rotate%280%29%22%3E%3Cpath d=%22M-17 12C-6 8 6-2 16-14%22/%3E%3Cpath d=%22M-8 8c-6-3-7-8-4-12 5 2 7 7 4 12ZM0 2c-5-4-5-9-1-13 4 3 5 8 1 13ZM8-6c-4-4-3-9 1-12 3 4 3 9-1 12ZM-4 6c5 3 11 2 13-2-4-3-10-2-13 2ZM5-2c5 2 10 0 12-4-4-2-9-1-12 4Z%22/%3E%3C/g%3E%3Cg transform=%22translate%2830 146%29 rotate%2816%29%22%3E%3Cpath d=%22M-8 16V-3M8 16V-3M-14 16h28%22/%3E%3Cpath d=%22M-8-7c-3-3-1-7 0-9 1 2 3 6 0 9ZM8-7c-3-3-1-7 0-9 1 2 3 6 0 9Z%22/%3E%3C/g%3E%3Cg transform=%22translate%28136 142%29 rotate%28-9%29%22%3E%3Cpath d=%22M-10-15h20c0 13-4 19-10 19s-10-6-10-19ZM0 4v10M-8 15h16%22/%3E%3C/g%3E%3Ccircle cx=%2282%22 cy=%2220%22 r=%221.8%22 fill=%22%23172443%22 stroke=%22none%22/%3E%3Ccircle cx=%2210%22 cy=%2288%22 r=%221.8%22 fill=%22%23172443%22 stroke=%22none%22/%3E%3Ccircle cx=%22160%22 cy=%2284%22 r=%221.8%22 fill=%22%23172443%22 stroke=%22none%22/%3E%3Ccircle cx=%2286%22 cy=%22160%22 r=%221.8%22 fill=%22%23172443%22 stroke=%22none%22/%3E%3Ccircle cx=%2258%22 cy=%22122%22 r=%221.8%22 fill=%22%23172443%22 stroke=%22none%22/%3E%3Ccircle cx=%22112%22 cy=%2264%22 r=%221.8%22 fill=%22%23172443%22 stroke=%22none%22/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font-family:Heebo,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+h1,h2,.name,.end h2,.full h2{font-family:"Frank Ruhl Libre",Heebo,serif;font-weight:900;letter-spacing:0}
+h1{font-size:1.75rem;line-height:1.08}
+h2{font-size:1.55rem;line-height:1.15}
+h2::after{width:150px;height:22px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%2222%22 viewBox=%220 0 150 22%22%3E%3Cg fill=%22none%22 stroke=%22%23c4283f%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 11h46M100 11h46%22/%3E%3Ccircle cx=%2257%22 cy=%2211%22 r=%221.6%22 fill=%22%23c4283f%22/%3E%3Ccircle cx=%2293%22 cy=%2211%22 r=%221.6%22 fill=%22%23c4283f%22/%3E%3Cg transform=%22translate%2875 11%29 scale%28.56%29%22%3E%3Cpath d=%22M0-16 13.9 8h-27.8ZM0 16 13.9-8h-27.8Z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;margin-top:6px}
+a{color:var(--dark2)}
+
+/* dark papercut hero: product pages (.hero), free pages (.hero), catalogue (body>header) */
+.hero,body>header{position:relative;background:linear-gradient(160deg,var(--dark) 0,var(--dark2) 100%);color:#fff9e8;border-radius:0;padding:30px 18px 54px;overflow:hidden;isolation:isolate}
+.hero{padding-inline:0}
+.hero::before,body>header::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22%3E%3Cg fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.13%22%3E%3Cg transform=%22translate%2834 34%29 rotate%28-14%29%22%3E%3Cpath d=%22M0-16 13.9 8h-27.8ZM0 16 13.9-8h-27.8Z%22/%3E%3C/g%3E%3Cg transform=%22translate%28124 28%29 rotate%2812%29%22%3E%3Ccircle cy=%224%22 r=%2212%22/%3E%3Cpath d=%22M-4-8-6-16-2-12 0-17 2-12 6-16 4-8%22/%3E%3C/g%3E%3Cg transform=%22translate%2880 92%29 rotate%280%29%22%3E%3Cpath d=%22M-17 12C-6 8 6-2 16-14%22/%3E%3Cpath d=%22M-8 8c-6-3-7-8-4-12 5 2 7 7 4 12ZM0 2c-5-4-5-9-1-13 4 3 5 8 1 13ZM8-6c-4-4-3-9 1-12 3 4 3 9-1 12ZM-4 6c5 3 11 2 13-2-4-3-10-2-13 2ZM5-2c5 2 10 0 12-4-4-2-9-1-12 4Z%22/%3E%3C/g%3E%3Cg transform=%22translate%2830 146%29 rotate%2816%29%22%3E%3Cpath d=%22M-8 16V-3M8 16V-3M-14 16h28%22/%3E%3Cpath d=%22M-8-7c-3-3-1-7 0-9 1 2 3 6 0 9ZM8-7c-3-3-1-7 0-9 1 2 3 6 0 9Z%22/%3E%3C/g%3E%3Cg transform=%22translate%28136 142%29 rotate%28-9%29%22%3E%3Cpath d=%22M-10-15h20c0 13-4 19-10 19s-10-6-10-19ZM0 4v10M-8 15h16%22/%3E%3C/g%3E%3Ccircle cx=%2282%22 cy=%2220%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%2210%22 cy=%2288%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%22160%22 cy=%2284%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%2286%22 cy=%22160%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%2258%22 cy=%22122%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%22112%22 cy=%2264%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3C/g%3E%3C/svg%3E");-webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 100%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 100%)}
+.hero::after,body>header::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:20px;background:radial-gradient(circle at 50% 100%,var(--paper) 0 15px,transparent 16px) 50% 0/38px 20px repeat-x}
+.hero h1,body>header h1{color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.28)}
+.hero h1::after,body>header h1::after{content:"";display:block;width:150px;height:22px;margin-top:10px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%2222%22 viewBox=%220 0 150 22%22%3E%3Cg fill=%22none%22 stroke=%22%23f5c043%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 11h46M100 11h46%22/%3E%3Ccircle cx=%2257%22 cy=%2211%22 r=%221.6%22 fill=%22%23f5c043%22/%3E%3Ccircle cx=%2293%22 cy=%2211%22 r=%221.6%22 fill=%22%23f5c043%22/%3E%3Cg transform=%22translate%2875 11%29 scale%28.56%29%22%3E%3Cpath d=%22M0-16 13.9 8h-27.8ZM0 16 13.9-8h-27.8Z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+body>header h1::after,.hero>.wrap:not(.hero-grid) h1::after{margin-inline:auto}
+.hero>.wrap:not(.hero-grid){text-align:center}
+.hero .lead,body>header p{color:#fff3d6;font-size:1.08rem;max-width:34em;margin-inline:auto}
+.hero a:not(.btn){color:#ffe7a3}
+.hero .benefits li{font-size:1.04rem}
+.hero .benefits li::before{background:var(--gold);color:var(--ink)}
+.hero .price{color:#fff}
+.hero .price small{color:#ffe7a3}
+.hero .trust{background:rgba(255,255,255,.1);border:1.5px dashed rgba(255,231,163,.55);color:#fff3d6}
+.hero .visual img{filter:drop-shadow(0 14px 18px rgba(0,0,0,.38))}
+.tag{background:var(--gold);color:var(--ink);box-shadow:0 0 0 2px var(--dark)}
+
+/* the one call to action: gold paper button */
+.btn{background:var(--gold);color:var(--ink);box-shadow:0 5px 0 var(--gold-d),0 12px 22px rgba(0,0,0,.18);border:2px solid var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{background:#ffd76a;transform:translateY(2px);box-shadow:0 3px 0 var(--gold-d),0 8px 16px rgba(0,0,0,.18)}
+dialog button{background:var(--dark2)}
+a:focus-visible,summary:focus-visible,.strip:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+
+/* paper pieces with a cut line */
+.cards li,dl>div,details,.example,.free-list li,.full,.related li,main>ul>li>a,.free a,.box{background:#fffdf7;box-shadow:0 2px 0 rgba(0,0,0,.05),0 10px 24px rgba(20,20,40,.10)}
+.cards li{border-top:0;border-radius:18px;outline:2px dashed color-mix(in srgb,var(--ink) 22%,transparent);outline-offset:-7px}
+.cards li:nth-child(odd){transform:rotate(-.5deg)}
+.cards li:nth-child(even){transform:rotate(.5deg)}
+.example,.full{outline:2px dashed color-mix(in srgb,var(--ink) 22%,transparent);outline-offset:-8px}
+.full{border-radius:22px}
+.page img{border:0;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 10px 22px rgba(20,20,40,.18)}
+.grid .page:nth-child(odd) img{transform:rotate(-1.2deg)}
+.grid .page:nth-child(even) img{transform:rotate(1deg)}
+.grid .page:hover img{transform:translateY(-5px) rotate(0)}
+.band{background:#fffdf7;box-shadow:0 0 0 100vmax #fffdf7}
+.teal{background:var(--tint);box-shadow:0 0 0 100vmax var(--tint)}
+.contents li{background:var(--paper);border-inline-start:6px solid var(--gold)}
+.contents h3,dt{color:var(--dark2)}
+.steps li::before{background:var(--dark2)}
+.sample{background:#fffdf7;border:2px dashed var(--acc)}
+.free-list li h2::after,.full h2::after{margin-inline:auto}
+
+/* closing block and footer: back to the dark paper */
+.end{position:relative;background:linear-gradient(160deg,var(--dark),var(--dark2));color:#fff9e8;overflow:hidden;isolation:isolate;border-radius:26px}
+.end::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22%3E%3Cg fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.13%22%3E%3Cg transform=%22translate%2834 34%29 rotate%28-14%29%22%3E%3Cpath d=%22M0-16 13.9 8h-27.8ZM0 16 13.9-8h-27.8Z%22/%3E%3C/g%3E%3Cg transform=%22translate%28124 28%29 rotate%2812%29%22%3E%3Ccircle cy=%224%22 r=%2212%22/%3E%3Cpath d=%22M-4-8-6-16-2-12 0-17 2-12 6-16 4-8%22/%3E%3C/g%3E%3Cg transform=%22translate%2880 92%29 rotate%280%29%22%3E%3Cpath d=%22M-17 12C-6 8 6-2 16-14%22/%3E%3Cpath d=%22M-8 8c-6-3-7-8-4-12 5 2 7 7 4 12ZM0 2c-5-4-5-9-1-13 4 3 5 8 1 13ZM8-6c-4-4-3-9 1-12 3 4 3 9-1 12ZM-4 6c5 3 11 2 13-2-4-3-10-2-13 2ZM5-2c5 2 10 0 12-4-4-2-9-1-12 4Z%22/%3E%3C/g%3E%3Cg transform=%22translate%2830 146%29 rotate%2816%29%22%3E%3Cpath d=%22M-8 16V-3M8 16V-3M-14 16h28%22/%3E%3Cpath d=%22M-8-7c-3-3-1-7 0-9 1 2 3 6 0 9ZM8-7c-3-3-1-7 0-9 1 2 3 6 0 9Z%22/%3E%3C/g%3E%3Cg transform=%22translate%28136 142%29 rotate%28-9%29%22%3E%3Cpath d=%22M-10-15h20c0 13-4 19-10 19s-10-6-10-19ZM0 4v10M-8 15h16%22/%3E%3C/g%3E%3Ccircle cx=%2282%22 cy=%2220%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%2210%22 cy=%2288%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%22160%22 cy=%2284%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%2286%22 cy=%22160%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%2258%22 cy=%22122%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%22112%22 cy=%2264%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3C/g%3E%3C/svg%3E")}
+.end h2{color:#fff}
+.end h2::after{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%2222%22 viewBox=%220 0 150 22%22%3E%3Cg fill=%22none%22 stroke=%22%23f5c043%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 11h46M100 11h46%22/%3E%3Ccircle cx=%2257%22 cy=%2211%22 r=%221.6%22 fill=%22%23f5c043%22/%3E%3Ccircle cx=%2293%22 cy=%2211%22 r=%221.6%22 fill=%22%23f5c043%22/%3E%3Cg transform=%22translate%2875 11%29 scale%28.56%29%22%3E%3Cpath d=%22M0-16 13.9 8h-27.8ZM0 16 13.9-8h-27.8Z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.end a:not(.btn){color:#ffe7a3}
+footer{position:relative;background:var(--dark) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22%3E%3Cg fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.13%22%3E%3Cg transform=%22translate%2834 34%29 rotate%28-14%29%22%3E%3Cpath d=%22M0-16 13.9 8h-27.8ZM0 16 13.9-8h-27.8Z%22/%3E%3C/g%3E%3Cg transform=%22translate%28124 28%29 rotate%2812%29%22%3E%3Ccircle cy=%224%22 r=%2212%22/%3E%3Cpath d=%22M-4-8-6-16-2-12 0-17 2-12 6-16 4-8%22/%3E%3C/g%3E%3Cg transform=%22translate%2880 92%29 rotate%280%29%22%3E%3Cpath d=%22M-17 12C-6 8 6-2 16-14%22/%3E%3Cpath d=%22M-8 8c-6-3-7-8-4-12 5 2 7 7 4 12ZM0 2c-5-4-5-9-1-13 4 3 5 8 1 13ZM8-6c-4-4-3-9 1-12 3 4 3 9-1 12ZM-4 6c5 3 11 2 13-2-4-3-10-2-13 2ZM5-2c5 2 10 0 12-4-4-2-9-1-12 4Z%22/%3E%3C/g%3E%3Cg transform=%22translate%2830 146%29 rotate%2816%29%22%3E%3Cpath d=%22M-8 16V-3M8 16V-3M-14 16h28%22/%3E%3Cpath d=%22M-8-7c-3-3-1-7 0-9 1 2 3 6 0 9ZM8-7c-3-3-1-7 0-9 1 2 3 6 0 9Z%22/%3E%3C/g%3E%3Cg transform=%22translate%28136 142%29 rotate%28-9%29%22%3E%3Cpath d=%22M-10-15h20c0 13-4 19-10 19s-10-6-10-19ZM0 4v10M-8 15h16%22/%3E%3C/g%3E%3Ccircle cx=%2282%22 cy=%2220%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%2210%22 cy=%2288%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%22160%22 cy=%2284%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%2286%22 cy=%22160%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%2258%22 cy=%22122%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3Ccircle cx=%22112%22 cy=%2264%22 r=%221.8%22 fill=%22%23ffffff%22 stroke=%22none%22/%3E%3C/g%3E%3C/svg%3E");margin-top:26px}
+footer::before{content:"";position:absolute;inset-inline:0;top:-19px;height:20px;background:radial-gradient(circle at 50% 0,transparent 0 15px,var(--dark) 16px) 50% 0/38px 20px repeat-x}
+footer a{color:#ffe7a3}
+.bar{border-top:3px solid var(--gold)}
+
+/* catalogue */
+main>ul>li>a{color:var(--ink);border-radius:20px;outline:2px dashed color-mix(in srgb,var(--ink) 20%,transparent);outline-offset:-8px;transition:transform .15s}
+main>ul>li:nth-child(odd)>a{transform:rotate(-.7deg)}
+main>ul>li:nth-child(even)>a{transform:rotate(.7deg)}
+main>ul>li>a:hover{transform:rotate(0) translateY(-4px)}
+main>ul .price{font-family:"Frank Ruhl Libre",Heebo,serif;color:var(--dark2)}
+.free a{color:var(--dark2);border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);box-shadow:none}
+.free h2::after{margin-inline:auto}
+
+/* one entrance, then stillness */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero h1,body>header h1{animation:rise .5s ease-out both}
+.hero .visual,.hero .lead,body>header p{animation:rise .6s .12s ease-out both}
+.hero .benefits,.hero .price,.hero .btn{animation:rise .6s .22s ease-out both}
+@media (min-width:720px){
+  h1{font-size:2.90rem}
+  h2{font-size:2.10rem}
+  .hero,body>header{padding-top:46px;padding-bottom:70px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+<link rel="preload" href="fonts/heebo.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <header><h1>דפים להדפסה לחגים</h1><p>קובצי PDF בשחור לבן לגננות ולהורים: מדפיסים בבית או בגן, צובעים, גוזרים ומשחקים.</p></header>
