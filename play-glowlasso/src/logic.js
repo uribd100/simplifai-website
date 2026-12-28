@@ -3,7 +3,7 @@
 export const HUD_TOP = 56;
 export const MAX_TRAIL_LEN = 720;
 export const TRAIL_LIFE = 2.8;
-export const HEAD_SPEED = 560;
+export const HEAD_SPEED = 1500;
 export const MIN_LOOP_AREA = 900;
 export const SKINS = [
   { at: 0, core: '#bff6ff', glow: '#35c8ff' },
@@ -233,7 +233,7 @@ export function step(s, dt, target) {
     const tx = clamp(target.x, 4, s.w - 4), ty = clamp(target.y, 4, s.h - 4);
     const dx = tx - prev.x, dy = ty - prev.y, d = Math.hypot(dx, dy);
     if (d > 0.01) {
-      const m = Math.min(d, HEAD_SPEED * dt, d * Math.min(1, dt * 22));
+      const m = Math.min(d, HEAD_SPEED * dt, d * Math.min(1, dt * 48));
       s.head.x += (dx / d) * m;
       s.head.y += (dy / d) * m;
       s.moved += m;
