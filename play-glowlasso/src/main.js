@@ -169,15 +169,20 @@ async function boot() {
 
   // ---- input ----
   const toWorld = (e) => ({ x: e.clientX / view.scale, y: e.clientY / view.scale });
+  const TOUCH_LIFT = 30; // world units above the fingertip; fades out near the bottom edge so the whole field stays reachable
+  const underFinger = (e) => {
+    const p = toWorld(e), lift = TOUCH_LIFT * clamp((game.h - p.y) / 90, 0, 1);
+    return { x: clamp(p.x, 4, game.w - 4), y: clamp(p.y - lift, 4, game.h - 4) };
+  };
   let drag = null;
   canvas.addEventListener('pointerdown', (e) => {
     audio.unlock();
     if (paused) setPaused(false);
     if (e.pointerType === 'mouse') { target = toWorld(e); return; }
     if (drag) return;
-    // touch: relative drag, so the finger never has to cover the spark
-    drag = { id: e.pointerId, at: toWorld(e) };
-    target = { x: game.head.x, y: game.head.y };
+    // touch: the dragon goes where the finger is, lifted a little so the fingertip does not cover it
+    drag = { id: e.pointerId };
+    target = underFinger(e);
     canvas.setPointerCapture?.(e.pointerId);
   });
   window.addEventListener('pointermove', (e) => {
@@ -185,8 +190,7 @@ async function boot() {
     const p = toWorld(e);
     if (e.pointerType === 'mouse') { target = p; return; }
     if (!drag || e.pointerId !== drag.id) return;
-    target = { x: clamp((target?.x ?? game.head.x) + (p.x - drag.at.x) * 1.4, 4, game.w - 4), y: clamp((target?.y ?? game.head.y) + (p.y - drag.at.y) * 1.4, 4, game.h - 4) };
-    drag.at = p;
+    target = underFinger(e);
   });
   const release = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
   window.addEventListener('pointerup', (e) => { release(e); audio.unlock(); });
