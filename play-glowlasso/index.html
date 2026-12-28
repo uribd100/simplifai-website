@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Glowlasso</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<canvas id="game" aria-label="Draw loops around the fireflies. Avoid the thorns."></canvas>
+
+<header id="hud">
+  <div id="light-track" aria-hidden="true"><div id="light"></div></div>
+  <div id="hearts" aria-label="Hearts"><i></i><i></i><i></i></div>
+  <output id="score" aria-label="Score">0</output>
+  <div id="bestbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg><span id="best">0</span></div>
+  <button id="mute" type="button" aria-label="Sound" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 8.5q3 3.500 0 7M18.5 6q5 6 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg>
+  </button>
+</header>
+
+<div id="pause" class="overlay" hidden><button type="button" class="big" aria-label="Resume"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button></div>
+
+<div id="over" class="overlay" hidden>
+  <div class="card">
+    <div id="why" role="img"></div>
+    <div id="finalScore">0</div>
+    <div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg><span id="finalBest">0</span></div>
+    <div class="row small"><i class="dot"></i><span id="total">0</span></div>
+    <div id="skins" aria-label="Trail colours unlocked by fireflies caught"></div>
+    <div class="actions">
+      <button id="continue" type="button" hidden aria-label="Optional: watch an ad to continue with a full lantern">
+        <b>AD</b>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+        <svg class="lamp" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 12h14q7 10 4 22H13q-3-12 4-22z" fill="#ffd84a"/><path d="M16 40h16M24 4v7" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/></svg>
+      </button>
+      <button id="again" type="button" class="big" aria-label="Play again"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.700" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/><path d="M11 1.5v7L6.500 5z"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div id="blocker" hidden></div>
+
+<template id="icon-dark"><svg viewBox="0 0 48 48"><path d="M17 12h14M19 12q-7 10-4 22h18q3-12-4-22M16 38h16M24 5v7" fill="none" stroke="#8fa0d8" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="25" r="3" fill="#56608c"/></svg></template>
+<template id="icon-thorn"><svg viewBox="0 0 48 48"><path d="M24 2l5 12 13-5-6 13 10 6-12 4 3 13-11-8-9 10 0-13-13-1 11-8-8-10 13 1z" fill="#2a0716" stroke="#ff3b5c" stroke-width="2.500" stroke-linejoin="round"/></svg></template>
+</body>
+</html>
