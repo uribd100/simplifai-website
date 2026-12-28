@@ -15,30 +15,65 @@ function glowSprite(color, size = 64) {
   return c;
 }
 
-export function drawFirefly(g, sprite, x, y, t, phase, gold, calm) {
-  const pulse = calm ? 1 : 0.88 + 0.12 * Math.sin(t * 5 + phase);
-  const R = (gold ? 30 : 21) * pulse;
+export const STAR_HUES = ['#5cf2ff', '#ff6ad5', '#b4ff5a', '#ffd84a', '#a98bff'];
+export const hueOf = (phase) => Math.floor(Math.abs(phase) * 7.3) % STAR_HUES.length;
+
+const hex = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
+const mixCache = new Map();
+function mix(a, b, t) {
+  const q = Math.round(t * 12), key = a + b + q;
+  let v = mixCache.get(key);
+  if (!v) { v = `rgb(${[0, 1, 2].map((i) => Math.round(hex(a, i) + (hex(b, i) - hex(a, i)) * (q / 12))).join(',')})`; mixCache.set(key, v); }
+  return v;
+}
+
+function starPath(g, x, y, outer, inner, points, rot) {
+  g.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const a = rot + (i / (points * 2)) * Math.PI * 2, r = i % 2 ? inner : outer;
+    g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  g.closePath();
+}
+
+// A star spirit: a jewel-coloured sparkle with a turning halo and two orbiting motes. (Kept under its old export name.)
+export function drawFirefly(g, sprite, x, y, t, phase, gold, calm, color = '#ffd84a') {
+  const pulse = calm ? 1 : 0.86 + 0.14 * Math.sin(t * 4.2 + phase);
+  const R = (gold ? 36 : 25) * pulse;
   g.globalCompositeOperation = 'lighter';
   g.drawImage(sprite, x - R, y - R, R * 2, R * 2);
-  g.globalCompositeOperation = 'source-over';
-  const flap = calm ? 0.5 : Math.abs(Math.sin(t * 22 + phase));
-  g.fillStyle = 'rgba(220,235,255,0.55)';
-  for (const side of [-1, 1]) {
-    g.beginPath();
-    g.ellipse(x + side * 5, y - 4, 5.5, 1.6 + flap * 2, side * -0.6, 0, 7);
-    g.fill();
+  const rot = calm ? phase : t * (gold ? 1.4 : 0.7) + phase;
+  const out = (gold ? 17 : 11.5) * pulse;
+  g.fillStyle = color;
+  g.globalAlpha *= 0.75;
+  starPath(g, x, y, out * 0.72, out * 0.22, gold ? 8 : 4, rot + Math.PI / (gold ? 8 : 4));
+  g.fill();
+  g.globalAlpha /= 0.75;
+  g.fillStyle = '#ffffff';
+  starPath(g, x, y, out, out * 0.2, 4, rot);
+  g.fill();
+  if (!calm) {
+    for (const side of [0, Math.PI]) {
+      const a = t * 2.6 + phase + side, d = gold ? 19 : 13;
+      g.beginPath();
+      g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.55, gold ? 1.9 : 1.4, 0, 7);
+      g.fill();
+    }
   }
-  g.fillStyle = gold ? '#fffbe6' : '#fff6b0';
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = gold ? '#fff3c4' : '#ffffff';
   g.beginPath();
-  g.arc(x, y + 1, gold ? 5.5 : 4.2, 0, 7);
+  g.arc(x, y, gold ? 4.4 : 3.1, 0, 7);
   g.fill();
 }
 
+// The enemy: a dark bramble with an angry face, so it reads as "keep away" without words.
 export function drawThorn(g, x, y, r, spin, alpha = 1) {
   g.save();
   g.translate(x, y);
-  g.rotate(spin);
   g.globalAlpha = alpha;
+  g.save();
+  g.rotate(spin);
   g.beginPath();
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2, rr = i % 2 ? r * 0.62 : r * 1.35;
@@ -51,10 +86,54 @@ export function drawThorn(g, x, y, r, spin, alpha = 1) {
   g.lineJoin = 'round';
   g.strokeStyle = '#ff3b5c';
   g.stroke();
-  g.fillStyle = '#ff6a7e';
+  g.restore();
+  const e = r * 0.26;
+  g.fillStyle = '#ffe9a8';
+  g.strokeStyle = '#ff3b5c';
+  g.lineWidth = Math.max(1.4, r * 0.11);
+  g.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    g.beginPath();
+    g.arc(side * e * 1.25, e * 0.15, e * 0.62, 0, 7);
+    g.fill();
+    g.beginPath();
+    g.moveTo(side * e * 2.1, -e * 1.25);
+    g.lineTo(side * e * 0.45, -e * 0.45);
+    g.stroke();
+  }
+  g.fillStyle = '#2a0716';
+  for (const side of [-1, 1]) {
+    g.beginPath();
+    g.arc(side * e * 1.1, e * 0.25, e * 0.3, 0, 7);
+    g.fill();
+  }
+  g.restore();
+}
+
+// Wordless "do not touch": a red crossed circle above a thorn.
+function drawAvoidSign(g, x, y, size, alpha) {
+  g.save();
+  g.globalAlpha = alpha;
+  g.lineWidth = size * 0.2;
+  g.lineCap = 'round';
+  g.fillStyle = '#ffffff';
+  g.strokeStyle = '#ff2f55';
   g.beginPath();
-  g.arc(0, 0, r * 0.22, 0, 7);
+  g.arc(x, y, size, 0, 7);
   g.fill();
+  g.stroke();
+  g.beginPath();
+  g.moveTo(x - size * 0.68, y - size * 0.68);
+  g.lineTo(x + size * 0.68, y + size * 0.68);
+  g.stroke();
+  // a small spark inside the sign: "the light must not go here"
+  g.fillStyle = '#10183a';
+  starPath(g, x, y, size * 0.52, size * 0.14, 4, 0);
+  g.fill();
+  g.beginPath();
+  g.moveTo(x - size * 0.68, y - size * 0.68);
+  g.lineTo(x + size * 0.68, y + size * 0.68);
+  g.stroke();
   g.restore();
 }
 
@@ -94,6 +173,10 @@ export function createRenderer(canvas) {
   const g = canvas.getContext('2d', { alpha: false });
   const bg = document.createElement('canvas');
   const fly = glowSprite('#ffd84a'), goldFly = glowSprite('#ff9d2e'), white = glowSprite('#ffffff'), red = glowSprite('#ff2f55');
+  const hueSprites = STAR_HUES.map((c) => glowSprite(c));
+  const tailTint = '#ff6ad5';
+  let headAngle = -Math.PI / 2, thornHint = 0, sawThorn = false;
+  const segs = [];
   const trailGlow = new Map();
   const sparkSprite = (color) => trailGlow.get(color) || trailGlow.set(color, glowSprite(color)).get(color);
   let view = { scale: 1, dpr: 1 };
@@ -112,10 +195,10 @@ export function createRenderer(canvas) {
   }
 
   function burst(x, y, color, n, speed, calm) {
-    const sprite = color === 'gold' ? goldFly : color === 'red' ? red : color === 'white' ? white : fly;
+    const fixed = color === 'gold' ? goldFly : color === 'red' ? red : color === 'white' ? white : null;
     for (let i = 0; i < (calm ? Math.ceil(n / 4) : n) && parts.length < 260; i++) {
       const a = Math.random() * 6.28, v = speed * (0.3 + Math.random());
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 1.3 + Math.random(), size: 4 + Math.random() * 7, sprite });
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 1.3 + Math.random(), size: 4 + Math.random() * 7, sprite: fixed || hueSprites[(Math.random() * hueSprites.length) | 0] });
     }
   }
 
@@ -125,7 +208,7 @@ export function createRenderer(canvas) {
     text(x, y, str, size, color) { texts.push({ x, y, str, size, color, life: 1 }); },
     flash(poly, color) { flashes.push({ poly, color, life: 1 }); },
     shake(v, calm) { if (!calm) shake = Math.min(14, shake + v); },
-    clear() { parts.length = texts.length = flashes.length = 0; shake = 0; },
+    clear() { parts.length = texts.length = flashes.length = 0; shake = 0; thornHint = 0; sawThorn = false; },
 
     draw(s, { skin, time, dt, calm, tutorial }) {
       const k = view.dpr * view.scale;
@@ -152,37 +235,48 @@ export function createRenderer(canvas) {
         g.globalAlpha = 1;
       }
 
-      // trail
-      const tr = s.trail;
-      g.lineCap = 'round';
-      g.globalCompositeOperation = 'lighter';
-      const chunks = 8;
-      for (let c = 0; c < chunks && tr.length > 1; c++) {
-        const a = Math.floor((c * (tr.length - 1)) / chunks), b = Math.floor(((c + 1) * (tr.length - 1)) / chunks);
-        if (b <= a) continue;
-        const fade = Math.max(0.12, (1 - tr[b].age / TRAIL_LIFE) * ((c + 1) / chunks));
-        g.beginPath();
-        g.moveTo(tr[a].x, tr[a].y);
-        for (let i = a + 1; i <= b; i++) g.lineTo(tr[i].x, tr[i].y);
-        if (c === chunks - 1) g.lineTo(s.head.x, s.head.y);
-        g.lineCap = 'butt'; // round caps would show as beads where the chunks overlap
-        g.strokeStyle = skin.glow;
-        g.globalAlpha = fade * 0.4;
-        g.lineWidth = 11;
-        g.stroke();
-        g.lineCap = 'round';
-        g.strokeStyle = skin.core;
-        g.globalAlpha = Math.min(1, fade + 0.15);
-        g.lineWidth = 3.2;
-        g.stroke();
+      // the light dragon's body: overlapping lantern segments, large and white at the head, thinning to a rose tail
+      const tr = s.trail, n = tr.length;
+      if (n > 1) {
+        let total = Math.hypot(s.head.x - tr[n - 1].x, s.head.y - tr[n - 1].y);
+        for (let i = n - 1; i > 0; i--) total += Math.hypot(tr[i].x - tr[i - 1].x, tr[i].y - tr[i - 1].y);
+        const STEP = 5;
+        segs.length = 0;
+        let acc = 0, next = 4, px = s.head.x, py = s.head.y;
+        for (let i = n - 1; i >= 0 && segs.length < 260; i--) {
+          const q = tr[i], d = Math.hypot(q.x - px, q.y - py);
+          while (d > 0 && acc + d >= next && segs.length < 260) {
+            const t = (next - acc) / d;
+            segs.push(px + (q.x - px) * t, py + (q.y - py) * t, next / Math.max(1, total), Math.max(0.2, 1 - q.age / TRAIL_LIFE));
+            next += STEP;
+          }
+          acc += d; px = q.x; py = q.y;
+        }
+        const glowS = sparkSprite(skin.glow), tintS = sparkSprite(tailTint);
+        g.globalCompositeOperation = 'lighter';
+        for (let j = segs.length - 4; j >= 0; j -= 8) { // glow, every other segment, tail first
+          const u = segs[j + 2], r = (3.5 + 9.5 * (1 - u)) * 2.1;
+          g.globalAlpha = segs[j + 3] * 0.3;
+          g.drawImage(u > 0.55 ? tintS : glowS, segs[j] - r, segs[j + 1] - r, r * 2, r * 2);
+        }
+        g.globalCompositeOperation = 'source-over';
+        for (let j = segs.length - 4, k = segs.length / 4 - 1; j >= 0; j -= 4, k--) { // solid body, tail first so the head overlaps
+          const u = segs[j + 2], r = 1.4 + 6.4 * (1 - u) * (1 - u * 0.35);
+          const wave = calm ? 0 : Math.max(0, Math.sin(time * 8 - k * 0.42));
+          g.globalAlpha = Math.min(1, segs[j + 3] * (0.55 + 0.45 * (1 - u)) + wave * 0.25);
+          g.fillStyle = k % 5 === 2 ? '#ffffff' : mix(skin.core, tailTint, Math.min(1, u * 1.25));
+          g.beginPath();
+          g.arc(segs[j], segs[j + 1], r * (k % 5 === 2 ? 0.62 + wave * 0.3 : 1), 0, 7);
+          g.fill();
+        }
+        g.globalAlpha = 1;
       }
-      g.globalAlpha = 1;
-      g.globalCompositeOperation = 'source-over';
 
       for (const f of s.flies) {
         const appear = Math.min(1, f.age * 3 + (s.grace ? 1 : 0.05));
         g.globalAlpha = f.gold && f.life < 2.5 && Math.sin(time * 14) < 0 ? 0.45 : appear;
-        drawFirefly(g, f.gold ? goldFly : fly, f.x, f.y, time, f.phase, f.gold, calm);
+        const hue = hueOf(f.phase);
+        drawFirefly(g, f.gold ? goldFly : hueSprites[hue], f.x, f.y, time, f.phase, f.gold, calm, f.gold ? '#ffb347' : STAR_HUES[hue]);
         g.globalAlpha = 1;
       }
       for (const t of s.thorns) {
@@ -201,14 +295,66 @@ export function createRenderer(canvas) {
         }
       }
 
-      // the spark
+      // first thorns of a run carry a "do not touch" sign for a few seconds
+      if (s.thorns.length && !sawThorn) { sawThorn = true; thornHint = 9; }
+      if (thornHint > 0) {
+        thornHint -= dt;
+        const al = Math.min(1, thornHint) * (calm ? 1 : 0.82 + 0.18 * Math.sin(time * 7));
+        for (const t of s.thorns) drawAvoidSign(g, t.x, t.y - t.r * 1.5 - 20, 14, al);
+      }
+
+      // the dragon's head
       if (!s.over) {
         const blink = s.invuln > 0 && Math.sin(time * 26) < -0.2;
+        let bx = s.head.x, by = s.head.y;
+        for (let i = n - 1; i >= 0; i--) { bx = tr[i].x; by = tr[i].y; if (Math.hypot(s.head.x - bx, s.head.y - by) > 9) break; }
+        if (Math.hypot(s.head.x - bx, s.head.y - by) > 3) headAngle = Math.atan2(s.head.y - by, s.head.x - bx);
         g.globalAlpha = blink ? 0.3 : 1;
         g.globalCompositeOperation = 'lighter';
-        g.drawImage(sparkSprite(skin.glow), s.head.x - 22, s.head.y - 22, 44, 44);
-        g.drawImage(white, s.head.x - 9, s.head.y - 9, 18, 18);
+        g.drawImage(sparkSprite(skin.glow), s.head.x - 38, s.head.y - 38, 76, 76);
         g.globalCompositeOperation = 'source-over';
+        g.save();
+        g.translate(s.head.x, s.head.y);
+        g.rotate(headAngle);
+        g.scale(1.45, 1.45);
+        g.lineCap = 'round';
+        const sway = calm ? 0 : Math.sin(time * 7) * 3;
+        g.strokeStyle = skin.glow;
+        g.lineWidth = 1.6;
+        for (const side of [-1, 1]) { // whiskers flowing back
+          g.beginPath();
+          g.moveTo(7, side * 3);
+          g.quadraticCurveTo(-4, side * (13 + sway * side), -19, side * (9 - sway));
+          g.stroke();
+        }
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 2.4;
+        for (const side of [-1, 1]) { // horns
+          g.beginPath();
+          g.moveTo(-3, side * 5.5);
+          g.quadraticCurveTo(-9, side * 9, -14, side * 6.5);
+          g.stroke();
+        }
+        g.fillStyle = '#ffffff';
+        g.beginPath(); // head: a rounded arrow of light
+        g.moveTo(12.5, 0);
+        g.quadraticCurveTo(3, -9.5, -8.5, -6.5);
+        g.quadraticCurveTo(-5, 0, -8.5, 6.5);
+        g.quadraticCurveTo(3, 9.5, 12.5, 0);
+        g.fill();
+        g.fillStyle = skin.core;
+        g.globalAlpha *= 0.55;
+        g.beginPath();
+        g.ellipse(-2, 0, 5.5, 4.2, 0, 0, 7);
+        g.fill();
+        g.globalAlpha = blink ? 0.3 : 1;
+        g.fillStyle = '#10183a';
+        for (const side of [-1, 1]) {
+          g.beginPath();
+          g.arc(3.6, side * 3.4, 1.7, 0, 7);
+          g.fill();
+        }
+        g.restore();
         g.globalAlpha = 1;
       }
 
