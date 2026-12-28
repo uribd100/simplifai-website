@@ -20,7 +20,10 @@ async function boot() {
   const store = portal.store || localStore() || { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v) };
   const save = loadSave(store);
   const audio = createAudio();
-  audio.setMuted(save.muted);
+  let portalMuted = portal.muted();
+  const applyMute = () => audio.setMuted(save.muted || portalMuted);
+  applyMute();
+  portal.onMute((m) => { portalMuted = m; applyMute(); });
   const renderer = createRenderer(canvas);
   const persist = () => writeSave(store, save);
 
@@ -30,19 +33,22 @@ async function boot() {
   let hudCache = '', bestAtStart = save.best;
   const stats = { frames: [], work: [] };
 
+  // where the moon hangs: just under the score bar, in world units
+  const hudBottom = () => ($('hud').getBoundingClientRect().bottom + 3) / view.scale;
+
   function layout() {
     const cssW = Math.max(1, window.innerWidth), cssH = Math.max(1, window.innerHeight);
     const scale = Math.min(cssW, cssH) / 420;
     view = { w: cssW / scale, h: cssH / scale, scale };
     renderer.resize(cssW, cssH, scale, Math.min(2, window.devicePixelRatio || 1));
-    if (game) { resizeGame(game, view.w, view.h); target = null; }
+    if (game) { resizeGame(game, view.w, view.h); game.hud = hudBottom(); target = null; }
   }
 
   const skinIndex = () => SKINS.reduce((best, s, i) => (save.caught >= s.at ? i : best), 0);
 
   function newGame() {
     const seed = params.has('seed') ? Number(params.get('seed')) : (Math.random() * 2 ** 32) >>> 0;
-    game = createGame({ seed, w: view.w, h: view.h, tutorial: save.caught === 0 });
+    game = createGame({ seed, w: view.w, h: view.h, tutorial: save.caught === 0, hud: hudBottom() });
     target = null;
     acc = 0;
     bestAtStart = save.best;
@@ -53,10 +59,14 @@ async function boot() {
   }
 
   // gameplayStart / gameplayStop must alternate
+  let heldStop = false, focusLoss = false;
   function setPlaying(v) {
     if (v === playing) return;
     playing = v;
-    if (v) portal.gameplayStart(); else portal.gameplayStop();
+    // the portal asks not to send gameplayStop when the player only switches focus:
+    // that stop is held back, and so is the start that would have matched it
+    if (v) { if (heldStop) heldStop = false; else portal.gameplayStart(); }
+    else if (focusLoss) heldStop = true; else portal.gameplayStop();
   }
 
   function setPaused(v) {
@@ -96,6 +106,19 @@ async function boot() {
         renderer.shake(12, calm);
         audio.hurt();
         if (navigator.vibrate && navigator.userActivation?.hasBeenActive && !calm) navigator.vibrate(60);
+      } else if (e.type === 'wish') {
+        renderer.wish(e.flies.map((f) => f.hue), e.flies);
+        for (const f of e.flies) renderer.burst(f.x, f.y, 'gold', 14, 210, calm);
+        renderer.text(game.w / 2, game.hud + 92, `+${e.points}`, 40, '#7dff8a', 2);
+        renderer.shake(8, calm);
+        audio.wish();
+        portal.happytime();
+      } else if (e.type === 'turned') {
+        renderer.burst(e.x, e.y, 'gold', 30, 200, calm);
+        audio.turned();
+      } else if (e.type === 'ask') {
+        renderer.ask();
+        audio.ask();
       } else if (e.type === 'stung') renderer.flash(e.poly, '#ff3b5c');
       else if (e.type === 'empty') renderer.flash(e.poly, '#7f9cff');
       else if (e.type === 'cut') { renderer.burst(e.x, e.y, 'white', 5, 90, calm); audio.cut(); }
@@ -210,7 +233,7 @@ async function boot() {
 
   function toggleMute() {
     save.muted = !save.muted;
-    audio.setMuted(save.muted);
+    applyMute();
     persist();
     $('mute').classList.toggle('muted', save.muted);
     $('mute').setAttribute('aria-pressed', String(save.muted));
@@ -222,7 +245,7 @@ async function boot() {
   $('continue').addEventListener('click', (e) => { e.stopPropagation(); continueRun(); });
   $('pause').addEventListener('click', () => { audio.unlock(); setPaused(false); });
 
-  const away = () => { if (!game.over && (playing || game.moved > 0)) setPaused(true); keys.clear(); drag = null; persist(); };
+  const away = () => { if (!game.over && (playing || game.moved > 0)) { focusLoss = true; setPaused(true); focusLoss = false; } keys.clear(); drag = null; persist(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); });
   window.addEventListener('blur', away);
   window.addEventListener('resize', layout);

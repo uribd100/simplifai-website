@@ -5,6 +5,28 @@ export const MAX_TRAIL_LEN = 720;
 export const TRAIL_LIFE = 2.8;
 export const HEAD_SPEED = 1500;
 export const MIN_LOOP_AREA = 900;
+export const HUES = 5; // star colours; render.js gives each one its own colour and shape
+
+// Every tuning number of the moon's requests and of the thorn-to-gold rule.
+export const REQUEST = {
+  firstAt: 6, // seconds of play (after the first-run demo) before the moon asks
+  gap: 2, // quiet time after a fulfilled request
+  score: 200, // bonus on top of the ordinary catch
+  scoreStep: 50, // and more for every request already fulfilled ...
+  scoreSteps: 6, // ... up to this many
+  light: 18, // extra light
+  // by number of requests fulfilled: stars per colour
+  first: [[2], [3]],
+  later: [[3], [2, 1], [2], [3], [2, 1]],
+  reach: 150, // the asked stars must be this close to one of them, or the request counts as unmeetable
+  minLife: 2.5, // a star about to vanish does not count
+  rerollAfter: 3, // seconds unmeetable before the moon changes its mind
+  staleAfter: 40, // and a request nobody takes is changed anyway
+  sameHue: 0.6, // chance for a star of a group to share the group's colour
+  turnAt: 4, // stars looped together with a thorn that turn it into a gold star
+  turnLife: 9,
+};
+export const hueOf = (phase) => Math.floor(Math.abs(phase) * 7.3) % HUES;
 export const SKINS = [
   { at: 0, core: '#bff6ff', glow: '#35c8ff' },
   { at: 60, core: '#eaffc2', glow: '#7ddc3a' },
@@ -84,6 +106,56 @@ function isRealLoop(poly, minArea) {
   return x1 - x0 >= 30 && y1 - y0 >= 30 && polygonArea(poly) >= minArea;
 }
 
+// The corner of sky that belongs to the moon and its request: nothing spawns or drifts under it.
+export function moonBox(s) {
+  return { x0: s.w / 2 - 74, x1: s.w / 2 + 74, y0: s.hud, y1: s.hud + 38 };
+}
+
+function keepOut(s, o) {
+  const b = moonBox(s), m = 14; // room for the star itself
+  if (o.x <= b.x0 - m || o.x >= b.x1 + m || o.y >= b.y1 + m) return false;
+  o.y = b.y1 + m;
+  return true;
+}
+
+export function matches(caught, want) {
+  if (caught.length !== want.length || caught.some((f) => f.gold)) return false;
+  const got = caught.map((f) => f.hue).sort();
+  return [...want].sort().every((h, i) => got[i] === h);
+}
+
+const askable = (f) => !f.gold && !(f.life <= REQUEST.minLife);
+
+// Are the asked stars on screen, close enough together to go into one loop?
+export function canMeet(flies, want) {
+  const need = new Array(HUES).fill(0);
+  for (const h of want) need[h]++;
+  const list = flies.filter((f) => askable(f) && need[f.hue]);
+  return list.some((a) => {
+    const have = new Array(HUES).fill(0);
+    for (const f of list) if (Math.hypot(f.x - a.x, f.y - a.y) <= REQUEST.reach) have[f.hue]++;
+    return need.every((n, h) => have[h] >= n);
+  });
+}
+
+// A request that can be met right now, or null. `level` is the number fulfilled so far.
+export function makeRequest(flies, level, rng) {
+  const pool = REQUEST.first[level] ? [REQUEST.first[level]] : REQUEST.later;
+  const template = pool[Math.floor(rng() * pool.length)];
+  for (const counts of [template, REQUEST.first[0]]) {
+    const options = [];
+    for (let a = 0; a < HUES; a++) {
+      for (let b = 0; b < (counts.length > 1 ? HUES : 1); b++) {
+        if (counts.length > 1 && a === b) continue;
+        const want = [...Array(counts[0]).fill(a), ...Array(counts[1] || 0).fill(b)].sort();
+        if (canMeet(flies, want)) options.push(want);
+      }
+    }
+    if (options.length) return { want: options[Math.floor(rng() * options.length)], age: 0, blocked: 0 };
+  }
+  return null;
+}
+
 // Trail is oldest-first; the last point is the head. Returns the loop polygon or null.
 export function findLoop(trail) {
   const n = trail.length;
@@ -110,9 +182,9 @@ export function findLoop(trail) {
   return null;
 }
 
-export function createGame({ seed = 1, w = 420, h = 760, tutorial = false } = {}) {
+export function createGame({ seed = 1, w = 420, h = 760, tutorial = false, hud = 62 } = {}) {
   const s = {
-    rng: makeRng(seed), w, h, t: 0, score: 0, light: 100, hearts: 3, invuln: 0,
+    rng: makeRng(seed), reqRng: makeRng(seed ^ 0x5eed), w, h, hud, request: null, reqTimer: REQUEST.firstAt, moons: 0, t: 0, score: 0, light: 100, hearts: 3, invuln: 0,
     over: false, cause: null, caught: 0, bestLoop: 0, loops: 0,
     head: { x: w / 2, y: h * 0.72 }, trail: [], flies: [], thorns: [],
     nextGold: 14, nextSwarm: 20, flyTimer: 0, thornTimer: 6, grace: tutorial, moved: 0, id: 1,
@@ -129,10 +201,13 @@ export function createGame({ seed = 1, w = 420, h = 760, tutorial = false } = {}
 }
 
 function makeFly(s, x, y, extra = {}) {
-  return {
+  const f = {
     id: s.id++, x: clamp(x, 14, s.w - 14), y: clamp(y, HUD_TOP, s.h - 14),
     dir: s.rng() * Math.PI * 2, phase: s.rng() * 6.28, gold: false, still: false, life: Infinity, age: 0, ...extra,
   };
+  if (f.hue === undefined) f.hue = hueOf(f.phase);
+  keepOut(s, f);
+  return f;
 }
 
 function farPoint(s, minDist, margin = 40) {
@@ -149,17 +224,22 @@ function farPoint(s, minDist, margin = 40) {
 export function spawnCluster(s, size = 1 + Math.floor(s.rng() * 4), spread = 34) {
   const c = farPoint(s, 110);
   const dir = s.rng() * Math.PI * 2;
+  // its own random stream, so colours never change where anything spawns
+  const shared = Math.floor(s.reqRng() * HUES);
   for (let i = 0; i < size; i++) {
+    const extra = s.reqRng() < REQUEST.sameHue ? { hue: shared } : {};
     const a = (i / size) * Math.PI * 2 + s.rng();
     const r = size === 1 ? 0 : spread * (0.55 + s.rng() * 0.45);
-    s.flies.push(makeFly(s, c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, { dir: dir + (s.rng() - 0.5) * 0.6 }));
+    s.flies.push(makeFly(s, c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, { dir: dir + (s.rng() - 0.5) * 0.6, ...extra }));
   }
 }
 
 function spawnThorn(s) {
   const p = farPoint(s, 180, 24);
   const a = s.rng() * Math.PI * 2;
-  s.thorns.push({ id: s.id++, x: p.x, y: p.y, vx: Math.cos(a), vy: Math.sin(a), r: 13 + s.rng() * 5, spin: s.rng() * 6.28, warm: 1.2 });
+  const t = { id: s.id++, x: p.x, y: p.y, vx: Math.cos(a), vy: Math.sin(a), r: 13 + s.rng() * 5, spin: s.rng() * 6.28, warm: 1.2 };
+  keepOut(s, t);
+  s.thorns.push(t);
 }
 
 export function resize(s, w, h) {
@@ -198,14 +278,15 @@ export function revive(s) {
 }
 
 function closeLoop(s, poly, events) {
-  const stung = s.thorns.some((t) => t.warm <= 0 && pointInPolygon(t.x, t.y, poly));
+  const thorns = s.thorns.filter((t) => t.warm <= 0 && pointInPolygon(t.x, t.y, poly));
+  const inside = s.flies.filter((f) => pointInPolygon(f.x, f.y, poly));
+  const turns = thorns.length > 0 && inside.length >= REQUEST.turnAt;
   s.trail.length = 0;
-  if (stung && s.invuln <= 0) {
+  if (thorns.length && !turns && s.invuln <= 0) {
     events.push({ type: 'stung', poly });
     hurt(s, events, 'looped');
     return;
   }
-  const inside = s.flies.filter((f) => pointInPolygon(f.x, f.y, poly));
   if (!inside.length) { events.push({ type: 'empty', poly }); return; }
   s.flies = s.flies.filter((f) => !inside.includes(f));
   const golds = inside.filter((f) => f.gold).length;
@@ -219,6 +300,38 @@ function closeLoop(s, poly, events) {
   s.grace = false;
   const x = inside.reduce((a, f) => a + f.x, 0) / n, y = inside.reduce((a, f) => a + f.y, 0) / n;
   events.push({ type: 'catch', n, golds, points, x, y, poly, flies: inside });
+  if (turns) {
+    s.thorns = s.thorns.filter((t) => !thorns.includes(t));
+    for (const t of thorns) {
+      s.flies.push(makeFly(s, t.x, t.y, { gold: true, life: REQUEST.turnLife }));
+      events.push({ type: 'turned', x: t.x, y: t.y });
+    }
+  }
+  if (s.request && matches(inside, s.request.want)) {
+    const bonus = REQUEST.score + REQUEST.scoreStep * Math.min(s.moons, REQUEST.scoreSteps);
+    s.score += bonus;
+    s.light = Math.min(100, s.light + REQUEST.light);
+    s.moons++;
+    s.request = null;
+    s.reqTimer = REQUEST.gap;
+    events.push({ type: 'wish', points: bonus, x, y, flies: inside });
+  }
+}
+
+function moonAsks(s, dt, events) {
+  const r = s.request;
+  if (r) {
+    r.age += dt;
+    r.blocked = canMeet(s.flies, r.want) ? 0 : r.blocked + dt;
+    if (r.blocked <= REQUEST.rerollAfter && r.age <= REQUEST.staleAfter) return;
+    s.request = null;
+    s.reqTimer = 0;
+  }
+  s.reqTimer -= dt;
+  if (s.reqTimer > 0) return;
+  s.request = makeRequest(s.flies, s.moons, s.reqRng);
+  if (s.request) events.push({ type: 'ask' });
+  else s.reqTimer = 0.5;
 }
 
 // One fixed step. `target` is where the player wants the spark to be.
@@ -272,6 +385,7 @@ export function step(s, dt, target) {
     f.y += Math.sin(f.dir) * v * dt;
     if (f.x < 14 || f.x > s.w - 14) { f.dir = Math.PI - f.dir; f.x = clamp(f.x, 14, s.w - 14); }
     if (f.y < HUD_TOP || f.y > s.h - 14) { f.dir = -f.dir; f.y = clamp(f.y, HUD_TOP, s.h - 14); }
+    if (keepOut(s, f) && Math.sin(f.dir) < 0) f.dir = -f.dir;
   }
   s.flies = s.flies.filter((f) => f.life > 0);
 
@@ -299,6 +413,7 @@ export function step(s, dt, target) {
     t.y += t.vy * d.thornSpeed * dt;
     if (t.x < t.r || t.x > s.w - t.r) { t.vx *= -1; t.x = clamp(t.x, t.r, s.w - t.r); }
     if (t.y < HUD_TOP - 12 || t.y > s.h - t.r) { t.vy *= -1; t.y = clamp(t.y, HUD_TOP - 12, s.h - t.r); }
+    if (keepOut(s, t)) t.vy = Math.abs(t.vy);
     if (Math.hypot(t.x - s.head.x, t.y - s.head.y) < t.r + 4) { hurt(s, events, 'touched'); if (s.over) return events; continue; }
     // a thorn crossing the trail cuts it
     for (let i = s.trail.length - 2; i >= 0; i--) {
@@ -309,6 +424,8 @@ export function step(s, dt, target) {
       }
     }
   }
+
+  moonAsks(s, dt, events);
 
   s.light -= d.drain * dt;
   if (s.light <= 0) { s.light = 0; end(s, events, 'dark'); }

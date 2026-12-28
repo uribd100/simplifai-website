@@ -1,5 +1,6 @@
 // Save data is untrusted input: anything can be in localStorage.
-export const SAVE_KEY = 'glowlasso.v1';
+export const SAVE_KEY = 'astracoil.v1';
+export const OLD_SAVE_KEY = 'glowlasso.v1'; // the dropped working name: read once so a best score is not lost
 const LIMIT = 1e9;
 
 const count = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), LIMIT) : 0);
@@ -12,7 +13,7 @@ export function parseSave(raw) {
 }
 
 export function loadSave(store) {
-  try { return parseSave(store.getItem(SAVE_KEY)); } catch { return parseSave(null); }
+  try { return parseSave(store.getItem(SAVE_KEY) ?? store.getItem(OLD_SAVE_KEY)); } catch { return parseSave(null); }
 }
 
 export function writeSave(store, data) {

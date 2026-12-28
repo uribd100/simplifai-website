@@ -1,5 +1,5 @@
 // Canvas drawing. Everything is drawn in code; glows are pre-rendered sprites (no shadowBlur per frame).
-import { HUD_TOP, TRAIL_LIFE, makeRng } from './logic.js';
+import { HUD_TOP, TRAIL_LIFE, makeRng, moonBox } from './logic.js';
 
 function glowSprite(color, size = 64) {
   const c = document.createElement('canvas');
@@ -16,7 +16,6 @@ function glowSprite(color, size = 64) {
 }
 
 export const STAR_HUES = ['#5cf2ff', '#ff6ad5', '#b4ff5a', '#ffd84a', '#a98bff'];
-export const hueOf = (phase) => Math.floor(Math.abs(phase) * 7.3) % STAR_HUES.length;
 
 const hex = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
 const mixCache = new Map();
@@ -36,8 +35,34 @@ function starPath(g, x, y, outer, inner, points, rot) {
   g.closePath();
 }
 
-// A star spirit: a jewel-coloured sparkle with a turning halo and two orbiting motes. (Kept under its old export name.)
-export function drawFirefly(g, sprite, x, y, t, phase, gold, calm, color = '#ffd84a') {
+// Colour-blind safe: each star colour also has its own shape (circle, heart, triangle, square, plus).
+export function drawMark(g, hue, x, y, r) {
+  g.beginPath();
+  if (hue === 0) g.arc(x, y, r * 0.95, 0, Math.PI * 2);
+  else if (hue === 1) {
+    g.moveTo(x, y + r);
+    g.bezierCurveTo(x - r * 1.7, y - r * 0.15, x - r * 0.75, y - r * 1.45, x, y - r * 0.45);
+    g.bezierCurveTo(x + r * 0.75, y - r * 1.45, x + r * 1.7, y - r * 0.15, x, y + r);
+  } else if (hue === 2) {
+    g.moveTo(x, y - r * 1.2);
+    g.lineTo(x + r * 1.15, y + r * 0.8);
+    g.lineTo(x - r * 1.15, y + r * 0.8);
+  } else if (hue === 3) g.rect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7);
+  else {
+    const a = r * 0.4, b = r * 1.15;
+    for (const [dx, dy] of [[-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a]]) g.lineTo(x + dx, y + dy);
+  }
+  g.closePath();
+  g.lineJoin = 'round';
+  g.strokeStyle = '#10183a';
+  g.lineWidth = r * 0.55;
+  g.stroke();
+  g.fillStyle = STAR_HUES[hue];
+  g.fill();
+}
+
+// A star spirit: a jewel-coloured sparkle with a turning halo and two orbiting motes, its shape mark in the middle.
+export function drawSpirit(g, sprite, x, y, t, phase, gold, calm, color = '#ffd84a', hue = null) {
   const pulse = calm ? 1 : 0.86 + 0.14 * Math.sin(t * 4.2 + phase);
   const R = (gold ? 36 : 25) * pulse;
   g.globalCompositeOperation = 'lighter';
@@ -61,10 +86,41 @@ export function drawFirefly(g, sprite, x, y, t, phase, gold, calm, color = '#ffd
     }
   }
   g.globalCompositeOperation = 'source-over';
+  if (!gold && hue !== null) { drawMark(g, hue, x, y, 6); return; }
   g.fillStyle = gold ? '#fff3c4' : '#ffffff';
   g.beginPath();
   g.arc(x, y, gold ? 4.4 : 3.1, 0, 7);
   g.fill();
+}
+
+// Where the request's icons sit, in world units. Also used by the browser test.
+export function requestLayout(box, n) {
+  const left = box.x0 + 40, right = box.x1, step = 30;
+  const first = (left + right) / 2 - ((n - 1) * step) / 2;
+  return { left, right, icons: Array.from({ length: n }, (_, i) => ({ x: first + i * step, y: (box.y0 + box.y1) / 2 })) };
+}
+
+// The crescent moon that asks. `joy` 0..1 lights it up after a fulfilled request.
+export function drawMoon(g, x, y, r, joy = 0) {
+  g.save();
+  g.translate(x, y);
+  g.fillStyle = joy > 0 ? '#ffe36b' : '#fdf3c8';
+  g.beginPath();
+  g.arc(0, 0, r, Math.PI * 0.28, Math.PI * 1.72);
+  g.bezierCurveTo(-r * 0.15, -r * 0.55, -r * 0.15, r * 0.55, Math.cos(Math.PI * 0.28) * r, Math.sin(Math.PI * 0.28) * r);
+  g.fill();
+  g.strokeStyle = '#10183a';
+  g.fillStyle = '#10183a';
+  g.lineWidth = r * 0.11;
+  g.lineCap = 'round';
+  g.beginPath();
+  if (joy > 0) g.arc(-r * 0.52, -r * 0.16, r * 0.17, Math.PI, Math.PI * 2);
+  else g.arc(-r * 0.52, -r * 0.2, r * 0.11, 0, Math.PI * 2);
+  if (joy > 0) g.stroke(); else g.fill();
+  g.beginPath();
+  g.arc(-r * 0.42, r * 0.22, r * 0.22, 0.15 * Math.PI, 0.8 * Math.PI);
+  g.stroke();
+  g.restore();
 }
 
 // The enemy: a dark bramble with an angry face, so it reads as "keep away" without words.
@@ -182,6 +238,76 @@ export function createRenderer(canvas) {
   let view = { scale: 1, dpr: 1 };
   const parts = [], texts = [], flashes = [];
   let shake = 0;
+  let moonGlow = null, wished = null, askAge = 1; // the moon's celebration and the pop of a new request
+
+  function drawSky(s, dt, calm) {
+    if (s.grace) return;
+    const b = moonBox(s), cy = (b.y0 + b.y1) / 2, mx = b.x0 + 18;
+    let joy = 0;
+    if (wished) {
+      wished.t += dt;
+      if (wished.t > 1.8) wished = null; else joy = Math.min(1, (1.8 - wished.t) * 2);
+    }
+    askAge += dt;
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.3 + 0.5 * joy;
+    const halo = 30 + 34 * joy;
+    g.drawImage(moonGlow || (moonGlow = glowSprite('#ffe9a0')), mx - halo, cy - halo, halo * 2, halo * 2);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    if (joy && !calm) { // turning rays
+      g.strokeStyle = `rgba(255,227,107,${joy})`;
+      g.lineWidth = 3;
+      g.lineCap = 'round';
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + wished.t * 2, r0 = 20 + wished.t * 14, r1 = r0 + 11;
+        g.beginPath();
+        g.moveTo(mx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        g.lineTo(mx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        g.stroke();
+      }
+    }
+    drawMoon(g, mx, cy, 17 * (1 + (calm ? 0 : 0.22 * joy)), joy);
+    const want = wished ? wished.want : s.request && s.request.want;
+    if (!want) return;
+    const lay = requestLayout(b, want.length);
+    const pop = !wished && !calm && askAge < 0.45 ? 1 + 0.25 * Math.sin((askAge / 0.45) * Math.PI) : 1;
+    g.fillStyle = wished ? 'rgba(255,214,74,0.35)' : 'rgba(10,14,44,0.88)';
+    g.strokeStyle = wished ? '#ffe36b' : '#fdf3c8';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.roundRect(lay.left, b.y0 + 2, lay.right - lay.left, b.y1 - b.y0 - 4, 16);
+    g.fill();
+    g.stroke();
+    g.beginPath(); // the bubble's tail, toward the moon
+    g.moveTo(lay.left, cy - 5);
+    g.lineTo(lay.left - 9, cy);
+    g.lineTo(lay.left, cy + 5);
+    g.stroke();
+    lay.icons.forEach((p, i) => {
+      let { x, y } = p, size = 9 * pop;
+      if (wished) { // the caught stars fly up into the bubble
+        const q = calm ? 1 : Math.min(1, wished.t / 0.55), e = q * q * (3 - 2 * q), f = wished.from[i] || p;
+        x = f.x + (p.x - f.x) * e;
+        y = f.y + (p.y - f.y) * e - Math.sin(e * Math.PI) * 26;
+        size = 9 * (1 + (calm ? 0 : Math.max(0, Math.sin((wished.t - 0.55) * 9)) * 0.3));
+      }
+      drawMark(g, want[i], x, y, size);
+    });
+    if (wished && wished.t > 0.55) { // a tick: done
+      const x = lay.right + 6, y = b.y1 - 4;
+      g.lineCap = 'round';
+      for (const [color, width] of [['#10183a', 9], ['#7dff8a', 5]]) {
+        g.strokeStyle = color;
+        g.lineWidth = width;
+        g.beginPath();
+        g.moveTo(x - 9, y - 4);
+        g.lineTo(x - 3, y + 2);
+        g.lineTo(x + 9, y - 12);
+        g.stroke();
+      }
+    }
+  }
 
   function resize(cssW, cssH, scale, dpr) {
     view = { scale, dpr };
@@ -205,10 +331,15 @@ export function createRenderer(canvas) {
   return {
     resize,
     burst,
-    text(x, y, str, size, color) { texts.push({ x, y, str, size, color, life: 1 }); },
+    text(x, y, str, size, color, life = 1) { texts.push({ x, y, str, size, color, life }); },
     flash(poly, color) { flashes.push({ poly, color, life: 1 }); },
     shake(v, calm) { if (!calm) shake = Math.min(14, shake + v); },
-    clear() { parts.length = texts.length = flashes.length = 0; shake = 0; thornHint = 0; sawThorn = false; },
+    clear() { parts.length = texts.length = flashes.length = 0; shake = 0; thornHint = 0; sawThorn = false; wished = null; askAge = 1; },
+    ask() { askAge = 0; },
+    wish(want, flies) {
+      const stars = [...flies].sort((a, b) => a.hue - b.hue);
+      wished = { t: 0, want: [...want], from: stars.map((f) => ({ x: f.x, y: f.y })) };
+    },
 
     draw(s, { skin, time, dt, calm, tutorial }) {
       const k = view.dpr * view.scale;
@@ -234,6 +365,8 @@ export function createRenderer(canvas) {
         g.stroke();
         g.globalAlpha = 1;
       }
+
+      drawSky(s, dt, calm);
 
       // the light dragon's body: overlapping lantern segments, large and white at the head, thinning to a rose tail
       const tr = s.trail, n = tr.length;
@@ -275,8 +408,7 @@ export function createRenderer(canvas) {
       for (const f of s.flies) {
         const appear = Math.min(1, f.age * 3 + (s.grace ? 1 : 0.05));
         g.globalAlpha = f.gold && f.life < 2.5 && Math.sin(time * 14) < 0 ? 0.45 : appear;
-        const hue = hueOf(f.phase);
-        drawFirefly(g, f.gold ? goldFly : hueSprites[hue], f.x, f.y, time, f.phase, f.gold, calm, f.gold ? '#ffb347' : STAR_HUES[hue]);
+        drawSpirit(g, f.gold ? goldFly : hueSprites[f.hue], f.x, f.y, time, f.phase, f.gold, calm, f.gold ? '#ffb347' : STAR_HUES[f.hue], f.hue);
         g.globalAlpha = 1;
       }
       for (const t of s.thorns) {
@@ -381,18 +513,18 @@ export function createRenderer(canvas) {
         const t = texts[i];
         t.life -= dt * 1.1;
         if (t.life <= 0) { texts.splice(i, 1); continue; }
-        const pop = calm ? 1 : 1 + Math.max(0, t.life - 0.8) * 2;
+        const pop = calm ? 1 : 1 + Math.max(0, Math.min(1, t.life) - 0.8) * 2;
         g.globalAlpha = Math.min(1, t.life * 2);
         g.font = `800 ${t.size * pop}px system-ui, sans-serif`;
         g.fillStyle = t.color;
         const half = g.measureText(t.str).width / 2 + 6;
-        g.fillText(t.str, Math.max(half, Math.min(s.w - half, t.x)), Math.max(HUD_TOP + 14, t.y - (1 - t.life) * 34));
+        g.fillText(t.str, Math.max(half, Math.min(s.w - half, t.x)), Math.max(HUD_TOP + 14, t.y - Math.max(0, 1 - t.life) * 34));
       }
       g.globalAlpha = 1;
     },
   };
 
-  // Wordless instruction: a hand traces a dashed loop around the first three fireflies.
+  // Wordless instruction: a hand traces a dashed loop around the first three stars.
   function drawDemo(g, s, time) {
     const cx = s.w / 2, cy = s.h * 0.46 + 6, R = 90; // passes through the spark's start
     const p = (time % 2.4) / 2.4;
