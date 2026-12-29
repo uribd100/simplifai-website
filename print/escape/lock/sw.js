@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "capsule-lock-6f6aaecb345a";
+const CACHE = "capsule-lock-522d28b9ab97";
 self.addEventListener("install", e => e.waitUntil(
   caches.open(CACHE).then(c => c.add(new Request("./", {cache: "reload"}))).then(() => self.skipWaiting())));
 // only this game's old copies are removed: other pages may share the origin
