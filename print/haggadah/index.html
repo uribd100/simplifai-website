@@ -25,7 +25,15 @@
     "price": "15",
     "priceCurrency": "ILS",
     "availability": "https://schema.org/InStock",
-    "url": "https://simplifai.co.il/print/haggadah/"
+    "url": "https://simplifai.co.il/print/haggadah/",
+    "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "IL",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"},
+    "shippingDetails": {"@type": "OfferShippingDetails",
+      "shippingRate": {"@type": "MonetaryAmount", "value": 0, "currency": "ILS"},
+      "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "IL"},
+      "deliveryTime": {"@type": "ShippingDeliveryTime",
+        "handlingTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"},
+        "transitTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"}}}
   }
 }
 </script>
