@@ -52,3 +52,4 @@ User-agent: Diffbot
 Allow: /
 
 Sitemap: https://simplifai.co.il/sitemap.xml
+Sitemap: https://simplifai.co.il/print/sitemap-print.xml

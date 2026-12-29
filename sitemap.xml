@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://simplifai.co.il/</loc>
-    <lastmod>2026-04-22</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -75,25 +75,25 @@
   </url>
   <url>
     <loc>https://simplifai.co.il/print/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://simplifai.co.il/print/purim/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://simplifai.co.il/print/pesach/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://simplifai.co.il/print/haggadah/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -105,54 +105,54 @@
   </url>
   <url>
     <loc>https://simplifai.co.il/print/dapei-tzvia-purim/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://simplifai.co.il/print/masechot-purim/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://simplifai.co.il/print/bingo-purim/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://simplifai.co.il/print/dapei-tzvia-pesach/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://simplifai.co.il/print/dapei-avoda-pesach/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
-  <url><loc>https://simplifai.co.il/bracha/</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://simplifai.co.il/bracha/texts/</loc></url>
-  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet/</loc></url>
-  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-ima/</loc></url>
-  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-aba/</loc></url>
+  <url><loc>https://simplifai.co.il/bracha/</loc><lastmod>2026-12-29</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://simplifai.co.il/bracha/texts/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-ima/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-aba/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-savta/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-saba/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-baal/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-isha/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-ben-zug/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-bat-zug/</loc></url>
-  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-ben/</loc></url>
-  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-bat/</loc></url>
+  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-ben/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-bat/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-ach/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-achot/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-chaver/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-chavera/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-colega/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-mora-ganenet/</loc></url>
-  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-yeled-yalda/</loc></url>
+  <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-yeled-yalda/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-gil-18/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-gil-30/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/yom-huledet-gil-40/</loc></url>
@@ -165,6 +165,7 @@
   <url><loc>https://simplifai.co.il/bracha/texts/mazal-tov-bar-mitzva/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/mazal-tov-bat-mitzva/</loc></url>
   <url><loc>https://simplifai.co.il/bracha/texts/mazal-tov-dira-chadasha/</loc></url>
-  <url><loc>https://simplifai.co.il/bracha/texts/toda-la-mora/</loc></url>
-  <url><loc>https://simplifai.co.il/bracha/texts/toda-la-ganenet-sof-shana/</loc></url>
+  <url><loc>https://simplifai.co.il/bracha/texts/toda-la-mora/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://simplifai.co.il/bracha/texts/toda-la-ganenet-sof-shana/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://simplifai.co.il/print/escape-free/</loc><lastmod>2026-12-29</lastmod></url>
 </urlset>
