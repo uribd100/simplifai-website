@@ -364,7 +364,7 @@ main>ul .price{font-family:"Karantina",Heebo,serif;color:var(--dark2)}
     <p><strong>אספקה:</strong> מיד אחרי התשלום שני הקבצים נשלחים כקבצים מצורפים למייל שמסרתם בעמוד התשלום, בדרך כלל בתוך כמה דקות. העותק אישי: הוא נפתח עם קוד שמגיע באותו מייל, וכתובת המייל שלכם ומספר ההזמנה מודפסים בתחתית העמודים. חשבונית מס קבלה נשלחת לאותו מייל. לא הגיע? בדקו בתיקיית הספאם, או כתבו ל-uribd100@gmail.com ונשלח שוב.</p>
     <p><strong>ביטול עסקה:</strong> הערכה היא מוצר דיגיטלי שנשלח למייל. אחרי שהקבצים נמסרו אין ביטול עסקה והחזר כספי, למעט במקרים שנקבעו לפי חוק. אם משהו לא הגיע או לא נפתח, כתבו לנו ונשלח שוב.</p>
     <p><strong>המוכר:</strong> סימפליפאי (אורי בר דרור), עוסק מורשה 040433963, אילת. יצירת קשר: uribd100@gmail.com<br>תשלום מאובטח בכרטיס אשראי דרך Grow, וחשבונית מס קבלה נשלחת במייל</p>
-    <p><strong>פרטיות:</strong> בעת הרכישה נמסרים שם וכתובת דואר אלקטרוני לעמוד התשלום. אנחנו משתמשים בהם רק כדי למסור את הקובץ ואת מסמך העסקה, ולא מעבירים אותם לאחרים. האתר לא משתמש בכלי מעקב.</p>
+    <p><strong>פרטיות:</strong> בעת הרכישה נמסרים שם וכתובת דואר אלקטרוני לעמוד התשלום. אנחנו משתמשים בהם רק כדי למסור את הקובץ ואת מסמך העסקה, ולא מעבירים אותם לאחרים. אנחנו סופרים כמה פעמים הדף נצפה וכמה פעמים לחצו על כפתור הרכישה, בלי עוגיות ובלי לשמור פרטים על המבקרים. הספירה רצה בשירות של Google.</p>
   </section>
 
   <section aria-labelledby="h-faq">
@@ -422,6 +422,17 @@ main>ul .price{font-family:"Karantina",Heebo,serif;color:var(--dark2)}
   document.getElementById('demo-hint').addEventListener('click',function(){
     msg.className='';msg.textContent='בסיפור: הקפסולה הגיעה מהשנה 2090.';
   });
+})();
+</script>
+<script>
+// two daily totals, views and clicks on the buy button: no cookie, no identifier, only on the public site
+(function(){
+  if(location.protocol!=='https:'||location.pathname.indexOf('/print/')!==0||navigator.webdriver||!navigator.sendBeacon)return;
+  function hit(k){navigator.sendBeacon('https://script.google.com/macros/s/AKfycbzD6i0ezYyuIVVjh2jbemU9HKOw4FCeKejibQ_j9bKvCpj1lINCSJ1ixNslFtLgJ4i2/exec?p=escape&k='+k);}
+  var seen=false;
+  function look(){if(!seen&&document.visibilityState==='visible'){seen=true;hit('view');}}
+  look();document.addEventListener('visibilitychange',look);
+  document.addEventListener('click',function(e){if(e.target.closest('a[href^="https://pay.grow.link/"]'))hit('buy');});
 })();
 </script>
 </body>

@@ -344,7 +344,7 @@ main>ul .price{font-family:"Frank Ruhl Libre",Heebo,serif;color:var(--dark2)}
     <p><strong>אספקה:</strong> מיד אחרי התשלום הקובץ נשלח כקובץ מצורף למייל שמסרתם בעמוד התשלום, בדרך כלל בתוך כמה דקות. העותק אישי: הוא נפתח עם קוד שמגיע באותו מייל, וכתובת המייל שלכם ומספר ההזמנה מודפסים בתחתית כל עמוד. חשבונית מס קבלה נשלחת לאותו מייל. לא הגיע? בדקו בתיקיית הספאם, או כתבו ל-uribd100@gmail.com ונשלח שוב.</p>
     <p>זה קובץ להורדה, ולכן אחרי שנשלח אין החזר כספי, חוץ ממה שהחוק קובע. לא הגיע או לא נפתח? כתבו ונשלח שוב.</p>
     <p><strong>ביטול עסקה:</strong> ההגדה היא קובץ להורדה. אחרי שהקובץ נמסר אין ביטול עסקה והחזר כספי, למעט במקרים שנקבעו לפי חוק. אם הקובץ לא הגיע או לא נפתח, כתבו לנו ונשלח אותו שוב.</p>
-    <p><strong>פרטיות:</strong> בעת הרכישה נמסרים שם וכתובת דואר אלקטרוני לעמוד התשלום. אנחנו משתמשים בהם רק כדי למסור את הקובץ ואת מסמך העסקה, ולא מעבירים אותם לאחרים. האתר לא משתמש בכלי מעקב.</p>
+    <p><strong>פרטיות:</strong> בעת הרכישה נמסרים שם וכתובת דואר אלקטרוני לעמוד התשלום. אנחנו משתמשים בהם רק כדי למסור את הקובץ ואת מסמך העסקה, ולא מעבירים אותם לאחרים. אנחנו סופרים כמה פעמים הדף נצפה וכמה פעמים לחצו על כפתור הרכישה, בלי עוגיות ובלי לשמור פרטים על המבקרים. הספירה רצה בשירות של Google.</p>
   </section>
 
   <section aria-labelledby="h-faq">
@@ -416,6 +416,17 @@ main>ul .price{font-family:"Frank Ruhl Libre",Heebo,serif;color:var(--dark2)}
   });
   var top=document.getElementById('buy-top'),bar=document.getElementById('bar');
   if('IntersectionObserver' in window)new IntersectionObserver(function(x){bar.classList.toggle('off',x[0].isIntersecting)}).observe(top);
+})();
+</script>
+<script>
+// two daily totals, views and clicks on the buy button: no cookie, no identifier, only on the public site
+(function(){
+  if(location.protocol!=='https:'||location.pathname.indexOf('/print/')!==0||navigator.webdriver||!navigator.sendBeacon)return;
+  function hit(k){navigator.sendBeacon('https://script.google.com/macros/s/AKfycbzD6i0ezYyuIVVjh2jbemU9HKOw4FCeKejibQ_j9bKvCpj1lINCSJ1ixNslFtLgJ4i2/exec?p=haggadah&k='+k);}
+  var seen=false;
+  function look(){if(!seen&&document.visibilityState==='visible'){seen=true;hit('view');}}
+  look();document.addEventListener('visibilitychange',look);
+  document.addEventListener('click',function(e){if(e.target.closest('a[href^="https://pay.grow.link/"]'))hit('buy');});
 })();
 </script>
 </body>
