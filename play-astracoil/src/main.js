@@ -114,6 +114,7 @@ async function boot() {
         audio.wish();
         portal.happytime();
       } else if (e.type === 'turned') {
+        renderer.turned(e.x, e.y);
         renderer.burst(e.x, e.y, 'gold', 30, 200, calm);
         audio.turned();
       } else if (e.type === 'ask') {
