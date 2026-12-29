@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="max-image-preview:large">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>הגדה לילדים להדפסה: הגדה לצביעה לליל הסדר</title>
 <meta name="description" content="הגדה מקוצרת לילדים בגילי 4 עד 7, לצביעה לפני החג ולשולחן הסדר. 28 עמודים בקובץ PDF, שחור לבן, A4. מחיר: 15 ₪.">
@@ -36,6 +37,11 @@
         "transitTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"}}}
   }
 }
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+  {"@type": "ListItem", "position": 1, "name": "דפים להדפסה", "item": "https://simplifai.co.il/print/"},
+  {"@type": "ListItem", "position": 2, "name": "הגדה לילדים לצביעה", "item": "https://simplifai.co.il/print/haggadah/"}]}
 </script>
 <style>
 :root{--ink:#1f2a44;--purple:#4c1d95;--coral:#3f9e3a;--teal:#1b7fc0;--yellow:#ffd54a;--cream:#fbfcee;--soft:#4f5d6e;--hero:#bfe5ff;--glow:#f2fbff;--tint:#e5f6d9}
@@ -145,6 +151,9 @@ dialog button{display:block;margin:8px auto 0;font:inherit;font-weight:700;borde
   footer{padding-bottom:34px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.crumbs{font-size:.92rem;line-height:1.5}
+.crumbs a{display:inline-block;padding:4px 0;font-weight:700}
+.hero .crumbs{margin:-18px auto 4px}
 
 /* ---- theme layer (theme.py) ---- */
 @font-face{font-family:"Heebo";src:url(../fonts/heebo.woff2) format("woff2");font-weight:300 900;font-display:swap}
@@ -247,6 +256,7 @@ main>ul .price{font-family:"Frank Ruhl Libre",Heebo,serif;color:var(--dark2)}
 <body>
 
 <header class="hero">
+  <nav class="crumbs" aria-label="מיקום באתר"><div class="wrap"><a href="../">דפים להדפסה</a> ← הגדה לילדים לצביעה</div></nav>
   <div class="wrap hero-grid">
     <figure class="visual"><img src="img/hero.webp" width="1000" height="695" alt="עמודים מתוך ההגדה פרוסים זה על זה: קדש (צבוע לדוגמה), שער ההגדה, קערת הסדר, דיינו, תעודה: מצאתי את האפיקומן" fetchpriority="high"><figcaption class="tag">דוגמה לדף צבוע. הקובץ בשחור לבן</figcaption></figure>
     <div>
@@ -258,8 +268,8 @@ main>ul .price{font-family:"Frank Ruhl Libre",Heebo,serif;color:var(--dark2)}
       </ul>
       <p class="price">15 ₪ <small>תשלום חד פעמי</small></p>
       <a class="btn" id="buy-top" href="https://pay.grow.link/OTk3NTQ~b6fbce48b3fbf19a3c9903b229eb2871-NDUyMjQ3NQ">לרכישת ההגדה</a>
+      <p class="sub">הקובץ נשלח למייל מיד אחרי התשלום, ונפתח עם קוד שמגיע באותו מייל. <a href="#h-terms">פרטי העסקה, המוכר וביטולים ←</a></p>
       <div class="trust">
-        <p>המוכר: סימפליפאי (אורי בר דרור), עוסק מורשה 040433963<br>יצירת קשר: uribd100@gmail.com<br>קבלת הקובץ: הקובץ נשלח למייל שלכם מיד אחרי התשלום<br>תשלום מאובטח בכרטיס אשראי דרך Grow, וחשבונית מס קבלה נשלחת במייל</p>
         <p class="help">לא נפתח או לא מודפס כמו שצריך? כתבו ל-uribd100@gmail.com ונעזור</p>
       </div>
       <p class="sub"><a href="haggadah-sample.pdf">לדוגמה חינם של שני עמודים ←</a></p>
@@ -344,6 +354,7 @@ main>ul .price{font-family:"Frank Ruhl Libre",Heebo,serif;color:var(--dark2)}
     <p><strong>אספקה:</strong> מיד אחרי התשלום הקובץ נשלח כקובץ מצורף למייל שמסרתם בעמוד התשלום, בדרך כלל בתוך כמה דקות. העותק אישי: הוא נפתח עם קוד שמגיע באותו מייל, וכתובת המייל שלכם ומספר ההזמנה מודפסים בתחתית כל עמוד. חשבונית מס קבלה נשלחת לאותו מייל. לא הגיע? בדקו בתיקיית הספאם, או כתבו ל-uribd100@gmail.com ונשלח שוב.</p>
     <p>זה קובץ להורדה, ולכן אחרי שנשלח אין החזר כספי, חוץ ממה שהחוק קובע. לא הגיע או לא נפתח? כתבו ונשלח שוב.</p>
     <p><strong>ביטול עסקה:</strong> ההגדה היא קובץ להורדה. אחרי שהקובץ נמסר אין ביטול עסקה והחזר כספי, למעט במקרים שנקבעו לפי חוק. אם הקובץ לא הגיע או לא נפתח, כתבו לנו ונשלח אותו שוב.</p>
+    <p><strong>המוכר:</strong> סימפליפאי (אורי בר דרור), עוסק מורשה 040433963, אילת. יצירת קשר: uribd100@gmail.com<br>תשלום מאובטח בכרטיס אשראי דרך Grow, וחשבונית מס קבלה נשלחת במייל</p>
     <p><strong>פרטיות:</strong> בעת הרכישה נמסרים שם וכתובת דואר אלקטרוני לעמוד התשלום. אנחנו משתמשים בהם רק כדי למסור את הקובץ ואת מסמך העסקה, ולא מעבירים אותם לאחרים. אנחנו סופרים כמה פעמים הדף נצפה וכמה פעמים לחצו על כפתור הרכישה, בלי עוגיות ובלי לשמור פרטים על המבקרים. הספירה רצה בשירות של Google.</p>
   </section>
 
